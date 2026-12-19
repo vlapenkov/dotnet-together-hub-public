@@ -1,15 +1,13 @@
 using Infrastructure;
+using Infrastructure.Extensions;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
 
-builder.Services.AddControllers();
-builder.Services.AddEndpointsApiExplorer();  // Обязательно для Minimal API
-builder.Services.AddSwaggerGen();
+builder.Services.AddApiServices(builder.Configuration);
 
-builder.Services.AddDbContext<ApplicationDbContext>(opt => opt.UseSqlite(builder.Configuration.GetConnectionString("SqlLiteConnection")));
+builder.Services.AddInfrastructureServices(builder.Configuration);
 
 var app = builder.Build();
 
@@ -21,7 +19,8 @@ if (app.Environment.IsDevelopment())
 
     await app.InitializeDatabaseAsync();
 }
-app.UseHttpsRedirection();
+
+app.UseAuthentication();
 
 app.UseAuthorization();
 
