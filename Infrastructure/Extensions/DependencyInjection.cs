@@ -1,4 +1,5 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using Application;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using System;
@@ -17,6 +18,8 @@ namespace Infrastructure.Extensions
                 IConfiguration configuration
             ) {
             services.AddDbContext<ApplicationDbContext>(opt => opt.UseSqlite(configuration.GetConnectionString("SqlLiteConnection")));
+
+            services.AddScoped<IApplicationDbContext, ApplicationDbContext>();
 
             return services;   
         }
