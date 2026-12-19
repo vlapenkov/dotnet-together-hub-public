@@ -1,4 +1,6 @@
-﻿using Application.Topics;
+﻿
+using Application.Topics.Queries.GetTopics;
+using MediatR;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -17,7 +19,12 @@ namespace Application.Extensions
             this IServiceCollection services,
                 IConfiguration configuration
             ) {
-            services.AddScoped<ITopicsService, TopicsService>();
+            
+
+            services.AddMediatR(cfg =>
+            {
+                cfg.RegisterServicesFromAssembly(typeof(DependencyInjection).Assembly);
+            });
 
             return services;   
         }

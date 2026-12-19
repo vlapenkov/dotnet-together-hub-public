@@ -1,5 +1,7 @@
-using Application.Topics;
+
+using Application.Topics.Queries.GetTopics;
 using Domain.Models;
+using MediatR;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
@@ -7,12 +9,12 @@ namespace Topics.Controllers;
 
 [Route("api/[controller]")]
 [ApiController]
-public class TopicsController(ITopicsService topicsService)
+public class TopicsController(IMediator mediator)
     : ControllerBase
 {
     [HttpGet]
     public async Task<ActionResult<List<Topic>>> GetTopics()
     {
-        return Ok(await topicsService.GetTopicsAsync());
+        return Ok(await mediator.Send (new GetTopicsQuery()));
     }
 }
