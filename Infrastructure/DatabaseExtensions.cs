@@ -32,7 +32,7 @@ namespace Infrastructure
 
         private static async Task SeedTopicsAsync(ApplicationDbContext dbContext)
         {
-            if (await dbContext.Topics.AnyAsync()) // с await или без в зависимости от версии
+            if (!await dbContext.Topics.AnyAsync()) 
             {
                 await dbContext.Topics.AddRangeAsync(InitialData.Topics);
                 await dbContext.SaveChangesAsync();
