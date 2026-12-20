@@ -12,11 +12,11 @@ public class GetTopicsHandler(IApplicationDbContext dbContext) : IQueryHandler<G
 {
     public async Task<GetTopicsResult> Handle(GetTopicsQuery request, CancellationToken cancellationToken)
     {
-        var topics = await dbContext.Topics.ToListAsync(cancellationToken);
+        var topics = await dbContext.Topics.Where(p => !p.IsDeleted).ToListAsync(cancellationToken);
 
         var res = topics.Select(p => new TopicResponseDto(p.Id.Value, p.Title, p.Summary, p.TopicType, new LocationDto(p.Location.City, p.Location.Street), p.EventStart)).ToList();
-        
-    
+
+
         return new GetTopicsResult(res);
     }
 }

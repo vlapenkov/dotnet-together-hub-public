@@ -1,4 +1,7 @@
 
+using Application.Topics.Commands.CreateTopic;
+using Application.Topics.Commands.DeleteTopic;
+using Application.Topics.Dtos;
 using Application.Topics.Queries.GetTopics;
 using Domain.Models;
 using MediatR;
@@ -13,8 +16,26 @@ public class TopicsController(IMediator mediator)
     : ControllerBase
 {
     [HttpGet]
-    public async Task<ActionResult<List<Topic>>> GetTopics()
+    public async Task<IResult> GetTopics()
     {
-        return Ok(await mediator.Send (new GetTopicsQuery()));
+        return Results.Ok(await mediator.Send(new GetTopicsQuery()));
+    }
+
+    [HttpGet("{id}")]
+    public async Task<IResult> GetTopic(Guid id)
+    {
+        return Results.Ok(await mediator.Send(new GetTopicQuery(id)));
+    }
+
+    [HttpPost()]
+    public async Task<IResult> CreateTopic(CreateTopicDto dto)
+    {
+        return Results.Ok(await mediator.Send(new CreateTopicCommand(dto)));
+    }
+
+    [HttpDelete("{id}")]
+    public async Task<IResult> DeleteTopic(Guid id)
+    {
+        return Results.Ok(await mediator.Send(new DeleteTopicCommand(id)));
     }
 }
