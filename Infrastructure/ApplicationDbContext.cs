@@ -1,6 +1,8 @@
 ﻿using Application;
 using Domain.Models;
+using Domain.Security;
 using Domain.ValueObjects;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
@@ -10,7 +12,7 @@ using System.Threading.Tasks;
 
 namespace Infrastructure
 {
-    public class ApplicationDbContext : DbContext, IApplicationDbContext
+    public class ApplicationDbContext : IdentityDbContext<CustomIdentityUser>, IApplicationDbContext
     {
         public DbSet<Topic> Topics { get; set; }
 
