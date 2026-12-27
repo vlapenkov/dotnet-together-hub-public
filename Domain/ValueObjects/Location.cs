@@ -1,10 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
-namespace Domain.ValueObjects
+﻿namespace Domain.ValueObjects
 {
 
     public record Location
@@ -15,16 +9,17 @@ namespace Domain.ValueObjects
             Street = street;
         }
 
-        public string City { get;  }
+        public string City { get; }
 
-        public string Street { get;  }
+        public string Street { get; }
 
-        public static Location Of(string city, string street) {
+        public static Location Of(string city, string street)
+        {
             ArgumentException.ThrowIfNullOrWhiteSpace(city);
             ArgumentException.ThrowIfNullOrWhiteSpace(street);
 
             return new Location(city, street);
         }
-        
+
     }
 }

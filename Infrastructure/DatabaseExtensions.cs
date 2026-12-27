@@ -3,11 +3,6 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace Infrastructure
 {
@@ -26,7 +21,7 @@ namespace Infrastructure
 
             await SeedData(dbContext, manager);
 
-           // return app; // если метод должен возвращать WebApplication, либо измените сигнатуру на Task
+            // return app; // если метод должен возвращать WebApplication, либо измените сигнатуру на Task
         }
 
         private static async Task SeedData(ApplicationDbContext dbContext, UserManager<CustomIdentityUser> manager)
@@ -46,13 +41,13 @@ namespace Infrastructure
 
         private static async Task SeedTopicsAsync(ApplicationDbContext dbContext)
         {
-            if (!await dbContext.Topics.AnyAsync()) 
+            if (!await dbContext.Topics.AnyAsync())
             {
                 await dbContext.Topics.AddRangeAsync(InitialData.Topics);
                 await dbContext.SaveChangesAsync();
             }
 
-           
+
         }
     }
 }

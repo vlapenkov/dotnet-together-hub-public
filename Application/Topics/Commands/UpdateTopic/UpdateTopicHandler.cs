@@ -28,7 +28,7 @@ public class UpdateTopicHandler(IApplicationDbContext dbContext, IMapper mapper)
         //topic.Update(dto.Title, dto.Summary, dto.TopicType, dto.EventStart, location);
 
         // Вариант 2 (если хотите полностью через маппер):
-         mapper.Map(dto, topic);
+        mapper.Map(dto, topic);
 
         await dbContext.SaveChangesAsync(cancellationToken);
 

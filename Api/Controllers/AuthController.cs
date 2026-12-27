@@ -1,14 +1,8 @@
 ﻿using Application.Security.Commands.Login;
 using Application.Security.Commands.Register;
 using Application.Security.Dto;
-using Application.Security.Services;
-using Domain.Security;
 using MediatR;
-using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Identity;
-using Microsoft.AspNetCore.Identity.Data;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 
 namespace Api.Controllers;
 [Route("api/[controller]")]

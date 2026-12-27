@@ -1,13 +1,4 @@
 ﻿using Api.Handlers;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Configuration;
-using Microsoft.Extensions.DependencyInjection;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Runtime.CompilerServices;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace Api.Extensions
 {
@@ -16,7 +7,8 @@ namespace Api.Extensions
         public static IServiceCollection AddApiServices(
             this IServiceCollection services,
                 IConfiguration configuration
-            ) {
+            )
+        {
 
             services.AddExceptionHandler<CustomExceptionHandler>();
             services.AddProblemDetails();
@@ -26,7 +18,7 @@ namespace Api.Extensions
 
             services.AddIdentityServices(configuration);
 
-            return services;   
+            return services;
         }
     }
 }

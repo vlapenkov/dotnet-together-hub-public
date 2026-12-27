@@ -6,11 +6,6 @@ using Domain.Models;
 using Domain.ValueObjects;
 using Microsoft.EntityFrameworkCore;
 using Shared.CQRS;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace Application.Topics.Queries.GetTopic;
 public class GetTopicHandler(IApplicationDbContext dbContext, IMapper mapper)

@@ -1,7 +1,7 @@
-﻿using AutoMapper;
+﻿using Application.Topics.Dtos;
+using AutoMapper;
 using Domain.Models;
 using Domain.ValueObjects;
-using Application.Topics.Dtos;
 
 namespace Application.Topics.Mapping;
 
@@ -46,6 +46,6 @@ public class TopicMappingProfile : Profile
             .ForMember(dest => dest.Location, opt => opt.MapFrom(src =>
                 Location.Of(src.Location.City, src.Location.Street)))
             .ForMember(dest => dest.Id, opt => opt.MapFrom((src, dest) => dest.Id));
-            //.ForAllOtherMembers(opt => opt.Ignore());
+        //.ForAllOtherMembers(opt => opt.Ignore());
     }
 }

@@ -2,8 +2,6 @@
 
 using AutoMapper;
 using Domain.Models;
-using Domain.ValueObjects;
-using global::Application.Topics.Commands.CreateTopic;
 using global::Application.Topics.Dtos;
 using Shared.CQRS;
 

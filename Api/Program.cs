@@ -2,7 +2,6 @@ using Api.Extensions;
 using Application.Extensions;
 using Infrastructure;
 using Infrastructure.Extensions;
-using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
