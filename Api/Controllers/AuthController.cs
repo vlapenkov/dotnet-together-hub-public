@@ -1,5 +1,4 @@
-﻿using Application.Security.Commands.Login;
-using Application.Security.Commands.Register;
+﻿using Application.Security.Commands.Register;
 using Application.Security.Dto;
 using Application.Security.Queries.Login;
 using MediatR;
