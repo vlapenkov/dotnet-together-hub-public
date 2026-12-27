@@ -1,4 +1,5 @@
 ﻿using Application.Security.Dto;
+using Application.Security.Services;
 using Domain.Security;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
@@ -8,7 +9,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace Api.Controllers;
 [Route("api/[controller]")]
 [ApiController]
-public class AuthController(UserManager<CustomIdentityUser> manager)
+public class AuthController(UserManager<CustomIdentityUser> manager, IJwtSecurityService securityService)
     : ControllerBase
 {
     [HttpPost("login")]
@@ -26,8 +27,9 @@ public class AuthController(UserManager<CustomIdentityUser> manager)
         if (result)
         {
             var response = new IdentityUserResponseDto(
-                user.UserName!, user.Email!, "jwt"
+                user.UserName!, user.Email!, securityService.CreateToken(user)
             );
+
             return Results.Ok(new { result = response });
         }
 
