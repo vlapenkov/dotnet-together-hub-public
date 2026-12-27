@@ -1,5 +1,6 @@
 ﻿namespace Application.Topics.Commands.CreateTopic;
 
+using AutoMapper;
 using Domain.Models;
 using Domain.ValueObjects;
 using global::Application.Topics.Commands.CreateTopic;
@@ -8,30 +9,24 @@ using Shared.CQRS;
 
 
 
-public class CreateTopicHandler(IApplicationDbContext dbContext)
+public class CreateTopicHandler(IApplicationDbContext dbContext, IMapper mapper)
     : ICommandHandler<CreateTopicCommand, CreateTopicResult>
 {
     public async Task<CreateTopicResult> Handle(CreateTopicCommand request,
         CancellationToken cancellationToken)
     {
-        var topic = CreateTopic(request.TopicDto);
+        var topic = mapper.Map<Topic>(request.TopicDto);
+
         dbContext.Topics.Add(topic);
         await dbContext.SaveChangesAsync(cancellationToken);
 
-        var response = new TopicResponseDto(topic.Id.Value, topic.Title, topic.Summary, topic.TopicType, new LocationDto(topic.Location.City, topic.Location.Street), topic.EventStart);
+        TopicResponseDto response;
+
+
+        response = mapper.Map<TopicResponseDto>(topic);
+
+
 
         return new CreateTopicResult(response);
-    }
-
-    private Topic CreateTopic(CreateTopicDto dto)
-    {
-        return Topic.Create(
-            TopicId.Of(Guid.NewGuid()),
-            dto.Title,
-            dto.EventStart,
-            dto.Summary,
-            dto.TopicType,
-            Location.Of(dto.Location.City, dto.Location.Street)
-        );
     }
 }

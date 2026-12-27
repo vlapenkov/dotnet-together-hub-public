@@ -1,19 +1,16 @@
 ﻿using Application.Topics.Dtos;
+using AutoMapper;
 using Domain.Exceptions;
 using Domain.ValueObjects;
 using Shared.CQRS;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+
 
 namespace Application.Topics.Commands.UpdateTopic;
-public class UpdateTopicHandler(IApplicationDbContext dbContext)
+public class UpdateTopicHandler(IApplicationDbContext dbContext, IMapper mapper)
     : ICommandHandler<UpdateTopicCommand, UpdateTopicResult>
 {
     public async Task<UpdateTopicResult> Handle(UpdateTopicCommand request,
-     CancellationToken cancellationToken)
+        CancellationToken cancellationToken)
     {
         TopicId topicId = TopicId.Of(request.Id);
 
@@ -25,15 +22,17 @@ public class UpdateTopicHandler(IApplicationDbContext dbContext)
         }
 
         var dto = request.UpdateTopicDto;
-        topic.Update(dto.Title, dto.Summary, dto.TopicType, dto.EventStart, Location.Of(
-            dto.Location.City,
-            dto.Location.Street
-        ));
 
+        // Вариант 1: через доменный метод Update (сохраняет инкапсуляцию и логику ??)
+        //var location = mapper.Map<Location>(dto.Location);
+        //topic.Update(dto.Title, dto.Summary, dto.TopicType, dto.EventStart, location);
+
+        // Вариант 2 (если хотите полностью через маппер):
+         mapper.Map(dto, topic);
 
         await dbContext.SaveChangesAsync(cancellationToken);
 
-        return new UpdateTopicResult(new TopicResponseDto(topic.Id.Value, topic.Title, topic.Summary,topic.TopicType, new LocationDto(topic.Location.City, topic.Location.Street), topic.EventStart));
+        return new UpdateTopicResult(mapper.Map<TopicResponseDto>(topic));
     }
 }
 

@@ -1,4 +1,5 @@
 ﻿
+using Application.Topics.Mapping;
 using Application.Topics.Queries.GetTopics;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
@@ -19,7 +20,8 @@ namespace Application.Extensions
             this IServiceCollection services,
                 IConfiguration configuration
             ) {
-            
+
+            services.AddAutoMapper(typeof(TopicMappingProfile).Assembly);
 
             services.AddMediatR(cfg =>
             {
