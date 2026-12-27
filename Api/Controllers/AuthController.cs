@@ -10,6 +10,9 @@ namespace Api.Controllers;
 public class AuthController(IMediator mediator)
     : ControllerBase
 {
+    /// <summary>
+    /// Логин юзера
+    /// </summary>    
     [HttpPost("login")]
     public async Task<IResult> Login(LoginRequestDto dto, CancellationToken cancellationToken)
     {
@@ -17,6 +20,10 @@ public class AuthController(IMediator mediator)
         return Results.Ok(new { result = result.Response });
     }
 
+
+    /// <summary>
+    /// Регистрация юзера
+    /// </summary>    
     [HttpPost("register")]
     public async Task<IResult> Register(RegisterUserRequestDto dto, CancellationToken cancellationToken)
     {
