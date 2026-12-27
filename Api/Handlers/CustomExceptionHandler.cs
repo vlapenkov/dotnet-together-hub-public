@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Diagnostics;
+﻿using Domain.Exceptions;
+using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Api.Handlers;
@@ -15,7 +16,17 @@ public class CustomExceptionHandler(
             exception.Message, DateTime.Now);
 
         (string Detail, string Title, int StatusCode) details = exception switch
-        {           
+        {
+            UnauthorizedException => (
+                exception.Message,
+                exception.GetType().Name,
+                StatusCodes.Status401Unauthorized
+            ),
+            TopicNotFoundException => (
+                exception.Message,
+                exception.GetType().Name,
+                StatusCodes.Status404NotFound
+            ),
             _ => (
                 exception.Message,
                 exception.GetType().Name,

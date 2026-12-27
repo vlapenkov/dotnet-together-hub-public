@@ -1,6 +1,9 @@
-﻿using Application.Security.Dto;
+﻿using Application.Security.Commands.Login;
+using Application.Security.Commands.Register;
+using Application.Security.Dto;
 using Application.Security.Services;
 using Domain.Security;
+using MediatR;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.Data;
@@ -10,64 +13,20 @@ using Microsoft.EntityFrameworkCore;
 namespace Api.Controllers;
 [Route("api/[controller]")]
 [ApiController]
-public class AuthController(UserManager<CustomIdentityUser> manager, IJwtSecurityService securityService)
+public class AuthController(IMediator mediator)
     : ControllerBase
 {
     [HttpPost("login")]
-    public async Task<IResult> Login(LoginRequest dto)
+    public async Task<IResult> Login(LoginRequestDto dto, CancellationToken cancellationToken)
     {
-        var user = await manager.FindByEmailAsync(dto.Email);
-
-        if (user is null)
-        {
-            return Results.Unauthorized();
-        }
-
-        var result = await manager.CheckPasswordAsync(user, dto.Password);
-
-        if (result)
-        {
-            var response = new IdentityUserResponseDto(
-                user.UserName!, user.Email!, securityService.CreateToken(user)
-            );
-
-            return Results.Ok(new { result = response });
-        }
-
-        return Results.Unauthorized();
+        var result = await mediator.Send(new LoginCommand(dto), cancellationToken);
+        return Results.Ok(new { result = result.Response });
     }
 
     [HttpPost("register")]
-    public async Task<IResult> Register(RegisterUserRequestDto dto)
+    public async Task<IResult> Register(RegisterUserRequestDto dto, CancellationToken cancellationToken)
     {
-        if (await manager.Users.AnyAsync(u => u.UserName == dto.Username))
-        {
-            return Results.BadRequest("Username занят");
-        }
-
-        if (await manager.Users.AnyAsync(u => u.Email == dto.Email))
-        {
-            return Results.BadRequest("Email занят");
-        }
-
-        var user = new CustomIdentityUser
-        {
-            FullName = dto.FullName,
-            Email = dto.Email,
-            UserName = dto.Username,
-            About = string.Empty
-        };
-
-        var result = await manager.CreateAsync(user, dto.Password!);
-
-        if (result.Succeeded)
-        {
-            var response = new IdentityUserResponseDto(
-                user.UserName!, user.Email!, securityService.CreateToken(user)
-            );
-            return Results.Ok(new { result = response });
-        }
-
-        return Results.BadRequest(result.Errors);
+        var result = await mediator.Send(new RegisterCommand(dto), cancellationToken);
+        return Results.Ok(new { result = result.Response });
     }
 }
