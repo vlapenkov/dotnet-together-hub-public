@@ -5,13 +5,13 @@ using Domain.Security;
 using Microsoft.AspNetCore.Identity;
 using Shared.CQRS;
 
-namespace Application.Security.Commands.Login;
+namespace Application.Security.Queries.Login;
 public class LoginHandler(
     UserManager<CustomIdentityUser> manager,
     IJwtSecurityService securityService)
-    : ICommandHandler<LoginCommand, LoginResult>
+    : IQueryHandler<LoginQuery, LoginResult>
 {
-    public async Task<LoginResult> Handle(LoginCommand request,
+    public async Task<LoginResult> Handle(LoginQuery request,
         CancellationToken cancellationToken)
     {
         var dto = request.Dto;

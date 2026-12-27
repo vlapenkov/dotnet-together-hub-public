@@ -1,6 +1,7 @@
 ﻿using Application.Security.Commands.Login;
 using Application.Security.Commands.Register;
 using Application.Security.Dto;
+using Application.Security.Queries.Login;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
 
@@ -16,7 +17,7 @@ public class AuthController(IMediator mediator)
     [HttpPost("login")]
     public async Task<IResult> Login(LoginRequestDto dto, CancellationToken cancellationToken)
     {
-        var result = await mediator.Send(new LoginCommand(dto), cancellationToken);
+        var result = await mediator.Send(new LoginQuery(dto), cancellationToken);
         return Results.Ok(new { result = result.Response });
     }
 
