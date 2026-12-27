@@ -16,7 +16,7 @@ public class DeleteTopicHandler(IApplicationDbContext dbContext)
 
         if (topic is null || topic.IsDeleted)
         {
-            throw new DomainException($"Не найден: {request.TopicId}");
+            throw new TopicNotFoundException(request.TopicId);
         }
 
         topic.IsDeleted = true;
