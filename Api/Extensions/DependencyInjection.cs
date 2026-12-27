@@ -1,4 +1,5 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using Api.Handlers;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using System;
@@ -16,6 +17,9 @@ namespace Api.Extensions
             this IServiceCollection services,
                 IConfiguration configuration
             ) {
+
+            services.AddExceptionHandler<CustomExceptionHandler>();
+            services.AddProblemDetails();
             services.AddControllers();
             services.AddEndpointsApiExplorer();
             services.AddSwaggerGen();

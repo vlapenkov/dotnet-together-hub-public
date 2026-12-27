@@ -24,6 +24,8 @@ if (app.Environment.IsDevelopment())
     await app.InitializeDatabaseAsync();
 }
 
+app.UseExceptionHandler();
+
 app.UseAuthentication();
 
 app.UseAuthorization();
