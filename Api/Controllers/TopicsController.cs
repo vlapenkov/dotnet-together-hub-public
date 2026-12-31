@@ -1,4 +1,3 @@
-
 using Application.Topics.Commands.CreateTopic;
 using Application.Topics.Commands.DeleteTopic;
 using Application.Topics.Commands.UpdateTopic;
@@ -8,59 +7,75 @@ using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
-namespace Topics.Controllers;
+namespace Api.Controllers;
 
 [Authorize]
 [Route("api/[controller]")]
 [ApiController]
-public class TopicsController(IMediator mediator)
-    : ControllerBase
+public class TopicsController(IMediator mediator) : ControllerBase
 {
     /// <summary>
-    /// Получение всех топиков
+    /// РџРѕР»СѓС‡РµРЅРёРµ СЃРїРёСЃРєР° С‚РѕРїРёРєРѕРІ
     /// </summary>
-    /// <returns></returns>
     [HttpGet]
-    public async Task<IResult> GetTopics()
+    [ProducesResponseType(typeof(List<TopicResponseDto>), StatusCodes.Status200OK)]
+    public async Task<ActionResult<List<TopicResponseDto>>> GetTopics(CancellationToken cancellationToken)
     {
-        return Results.Ok(await mediator.Send(new GetTopicsQuery()));
+        var result = await mediator.Send(new GetTopicsQuery(), cancellationToken);
+        return Ok(result.Topics);
     }
 
     /// <summary>
-    /// Получение топика по id
+    /// РџРѕР»СѓС‡РµРЅРёРµ С‚РѕРїРёРєР° РїРѕ РёРґРµРЅС‚РёС„РёРєР°С‚РѕСЂСѓ
     /// </summary>
-    /// <param name="id"></param>
-    /// <returns></returns>
-    [HttpGet("{id}")]
-    public async Task<IResult> GetTopic(Guid id)
+    [HttpGet("{id:guid}")]
+    [ProducesResponseType(typeof(TopicResponseDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<TopicResponseDto>> GetTopic(Guid id, CancellationToken cancellationToken)
     {
-        return Results.Ok(await mediator.Send(new GetTopicQuery(id)));
+        var result = await mediator.Send(new GetTopicQuery(id), cancellationToken);
+        return Ok(result.Topic);
     }
 
     /// <summary>
-    /// Создвание топика
-    /// </summary>    
-    [HttpPost()]
-    public async Task<IResult> CreateTopic(CreateTopicDto dto)
+    /// РЎРѕР·РґР°РЅРёРµ С‚РѕРїРёРєР°
+    /// </summary>
+    [HttpPost]
+    [ProducesResponseType(typeof(TopicResponseDto), StatusCodes.Status201Created)]
+    public async Task<ActionResult<TopicResponseDto>> CreateTopic(
+        CreateTopicDto dto,
+        CancellationToken cancellationToken)
     {
-        return Results.Ok(await mediator.Send(new CreateTopicCommand(dto)));
+        var result = await mediator.Send(new CreateTopicCommand(dto), cancellationToken);
+        var topic = result.TopicResponseDto;
+
+        return CreatedAtAction(nameof(GetTopic), new { id = topic.Id }, topic);
     }
 
     /// <summary>
-    /// Апдейт топика
-    /// </summary>    
+    /// РћР±РЅРѕРІР»РµРЅРёРµ С‚РѕРїРёРєР°
+    /// </summary>
     [HttpPut("{id:guid}")]
-    public async Task<IResult> UpdateTopic(Guid id, UpdateTopicDto dto)
+    [ProducesResponseType(typeof(TopicResponseDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<TopicResponseDto>> UpdateTopic(
+        Guid id,
+        UpdateTopicDto dto,
+        CancellationToken cancellationToken)
     {
-        return Results.Ok(await mediator.Send(new UpdateTopicCommand(id, dto)));
+        var result = await mediator.Send(new UpdateTopicCommand(id, dto), cancellationToken);
+        return Ok(result.Result);
     }
 
     /// <summary>
-    /// Софт-удаление топика
-    /// </summary>    
-    [HttpDelete("{id}")]
-    public async Task<IResult> DeleteTopic(Guid id)
+    /// РЈРґР°Р»РµРЅРёРµ С‚РѕРїРёРєР°
+    /// </summary>
+    [HttpDelete("{id:guid}")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> DeleteTopic(Guid id, CancellationToken cancellationToken)
     {
-        return Results.Ok(await mediator.Send(new DeleteTopicCommand(id)));
+        await mediator.Send(new DeleteTopicCommand(id), cancellationToken);
+        return NoContent();
     }
 }

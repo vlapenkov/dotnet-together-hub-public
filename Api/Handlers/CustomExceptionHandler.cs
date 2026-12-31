@@ -1,4 +1,4 @@
-﻿using Domain.Exceptions;
+using Domain.Exceptions;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
 
@@ -12,9 +12,6 @@ public class CustomExceptionHandler(
         Exception exception,
         CancellationToken cancellationToken)
     {
-        logger.LogWarning("Обработанное исключение: {Message}, время: {Time}",
-            exception.Message, DateTime.Now);
-
         (string Detail, string Title, int StatusCode) details = exception switch
         {
             UnauthorizedException => (
@@ -27,12 +24,30 @@ public class CustomExceptionHandler(
                 exception.GetType().Name,
                 StatusCodes.Status404NotFound
             ),
+            DomainException => (
+                exception.Message,
+                exception.GetType().Name,
+                StatusCodes.Status400BadRequest
+            ),
             _ => (
                 exception.Message,
                 exception.GetType().Name,
-                httpContext.Response.StatusCode = StatusCodes.Status500InternalServerError
+                StatusCodes.Status500InternalServerError
             )
         };
+
+        if (details.StatusCode >= StatusCodes.Status500InternalServerError)
+        {
+            logger.LogError(exception, "Необработанное исключение: {Message}, время: {Time}",
+                exception.Message, DateTime.UtcNow);
+        }
+        else
+        {
+            logger.LogWarning("Обработанное исключение: {Message}, время: {Time}",
+                exception.Message, DateTime.UtcNow);
+        }
+
+        httpContext.Response.StatusCode = details.StatusCode;
 
         var problemDetails = new ProblemDetails
         {
@@ -42,9 +57,7 @@ public class CustomExceptionHandler(
             Instance = httpContext.Request.Path
         };
 
-        await httpContext
-            .Response
-            .WriteAsJsonAsync(problemDetails, cancellationToken);
+        await httpContext.Response.WriteAsJsonAsync(problemDetails, cancellationToken);
 
         return true;
     }
