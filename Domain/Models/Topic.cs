@@ -1,4 +1,4 @@
-﻿using Domain.Abstractions;
+using Domain.Abstractions;
 using Domain.ValueObjects;
 
 namespace Domain.Models
@@ -10,6 +10,8 @@ namespace Domain.Models
         public string Summary { get; set; } = default!;
         public string TopicType { get; set; } = default!;
         public Location Location { get; set; } = default!;
+
+        public List<Relationship> Users { get; set; } = new();
 
         public static Topic Create(
             TopicId id, string title, DateTime eventStart,
@@ -30,20 +32,6 @@ namespace Domain.Models
             };
 
             return topic;
-        }
-
-        public void Update(
-    string? title,
-    string? summary,
-    string? topicType,
-    DateTime eventStart,
-    Location location)
-        {
-            this.Title = title;
-            this.Summary = summary;
-            this.TopicType = topicType;
-            this.EventStart = eventStart;
-            this.Location = location;
         }
     }
 }

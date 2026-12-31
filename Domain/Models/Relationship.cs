@@ -1,5 +1,6 @@
 using Domain.Abstractions;
 using Domain.Enums;
+using Domain.Security;
 using Domain.ValueObjects;
 using System;
 using System.Collections.Generic;
@@ -17,6 +18,8 @@ public class Relationship : Entity<RelationshipId>
     public required CustomIdentityUser CurrentUser { get; set; }
 
     public ParticipantRole Role { get; set; }
+
+
 
     public static Relationship Create(RelationshipId id,
         string userId, CustomIdentityUser user,
