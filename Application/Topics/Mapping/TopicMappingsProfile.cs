@@ -1,4 +1,4 @@
-﻿using Application.Topics.Dtos;
+using Application.Topics.Dtos;
 using AutoMapper;
 using Domain.Models;
 using Domain.ValueObjects;
@@ -24,7 +24,9 @@ public class TopicMappingProfile : Profile
         // Topic -> TopicResponseDto
         CreateMap<Topic, TopicResponseDto>()
             .ForMember(dest => dest.Id, opt => opt.MapFrom(src => src.Id.Value))
-            .ForMember(dest => dest.Location, opt => opt.MapFrom(src => src.Location));
+            .ForMember(dest => dest.Location, opt => opt.MapFrom(src => src.Location))
+        .ForMember(d => d.Users, o => o.MapFrom(s => s.Users));
+      
 
         // CreateTopicDto -> Topic (через фабричный метод Topic.Create)
         CreateMap<CreateTopicDto, Topic>()
@@ -47,5 +49,12 @@ public class TopicMappingProfile : Profile
                 Location.Of(src.Location.City, src.Location.Street)))
             .ForMember(dest => dest.Id, opt => opt.MapFrom((src, dest) => dest.Id));
         //.ForAllOtherMembers(opt => opt.Ignore());
+
+
+        CreateMap<Relationship, UserProfileDto>()
+            .ForMember(d => d.Id, o => o.MapFrom(s => s.Id.Value))           // Id пользователя
+            .ForMember(d => d.UserName, o => o.MapFrom(s => s.CurrentUser.UserName))
+            .ForMember(d => d.Email, o => o.MapFrom(s => s.CurrentUser.Email))
+            .ForMember(d => d.Role, o => o.MapFrom(s => s.Role.ToString()));
     }
 }

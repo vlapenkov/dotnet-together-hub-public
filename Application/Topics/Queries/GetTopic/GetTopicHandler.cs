@@ -1,4 +1,4 @@
-﻿using Application.Topics.Dtos;
+using Application.Topics.Dtos;
 using Application.Topics.Queries.GetTopics;
 using AutoMapper;
 using Domain.Exceptions;
@@ -17,6 +17,9 @@ public class GetTopicHandler(IApplicationDbContext dbContext, IMapper mapper)
         var topicId = TopicId.Of(request.id);
 
         Topic topic = await dbContext.Topics
+            .Include(p => p.Users)
+             .ThenInclude(r => r.CurrentUser)
+            .AsNoTracking()
             .Where(p => !p.IsDeleted)
             .FirstOrDefaultAsync(x => x.Id == topicId, cancellationToken)
             ?? throw new TopicNotFoundException(request.id);
