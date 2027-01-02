@@ -1,4 +1,4 @@
-﻿namespace Domain.Exceptions;
+namespace Domain.Exceptions;
 public class TopicNotFoundException : DomainException
 {
     public TopicNotFoundException(Guid id)

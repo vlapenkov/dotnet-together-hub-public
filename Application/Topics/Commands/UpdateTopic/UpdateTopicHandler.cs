@@ -1,12 +1,16 @@
-﻿using Application.Topics.Dtos;
+using Application.Exceptions;
+using Application.Security.Services;
+using Application.Topics.Dtos;
 using AutoMapper;
+using Domain.Enums;
 using Domain.Exceptions;
 using Domain.ValueObjects;
+using Microsoft.EntityFrameworkCore;
 using Shared.CQRS;
 
 
 namespace Application.Topics.Commands.UpdateTopic;
-public class UpdateTopicHandler(IApplicationDbContext dbContext, IMapper mapper)
+public class UpdateTopicHandler(IApplicationDbContext dbContext, IMapper mapper, IUserAccessor userAccessor)
     : ICommandHandler<UpdateTopicCommand, UpdateTopicResult>
 {
     public async Task<UpdateTopicResult> Handle(UpdateTopicCommand request,
@@ -14,7 +18,11 @@ public class UpdateTopicHandler(IApplicationDbContext dbContext, IMapper mapper)
     {
         TopicId topicId = TopicId.Of(request.Id);
 
-        var topic = await dbContext.Topics.FindAsync([topicId], cancellationToken);
+        var topic = await dbContext.Topics
+     .Include(t => t.Users)
+         .ThenInclude(r => r.CurrentUser)
+     .FirstOrDefaultAsync(t => t.Id == topicId, cancellationToken);
+
 
         if (topic is null || topic.IsDeleted)
         {
@@ -23,11 +31,23 @@ public class UpdateTopicHandler(IApplicationDbContext dbContext, IMapper mapper)
 
         var dto = request.UpdateTopicDto;
 
-        // Вариант 1: через доменный метод Update (сохраняет инкапсуляцию и логику ??)
-        //var location = mapper.Map<Location>(dto.Location);
-        //topic.Update(dto.Title, dto.Summary, dto.TopicType, dto.EventStart, location);
+        var userName = userAccessor.GetUsername();
 
-        // Вариант 2 (если хотите полностью через маппер):
+        var user = await dbContext.Users.FirstOrDefaultAsync(u => u.UserName == userName);
+
+        if (user is null)
+        {
+            throw new UserNotFoundException(userName);
+        }
+
+        string organizerUsername = topic.Users
+            .FirstOrDefault(u => u.Role == ParticipantRole.Organizer)?
+            .CurrentUser?.UserName;
+
+        if (organizerUsername != userName)
+        {
+            throw new UserNotOrganizerException(userName, topic.Id.Value);
+        }
         mapper.Map(dto, topic);
 
         await dbContext.SaveChangesAsync(cancellationToken);
